@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lagsim"
+version = "0.1.0"
+description = "A simulator for quantum circuits over odd-prime dimensional systems (qupits)."
+readme = "README.md"
+requires-python = ">=3.11" 
+license = { file = "LICENSE" }
+authors = [
+    { name = "Sascha Haupt", email = "sascha.j.haupt+lagsim@posteo.de" }
+]
+dependencies = [
+    "numpy>=2.2.6"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+     "matplotlib",  # for plotting bechmark results
+]
+
+sdim = [
+    "sdim",        # needed for Circuit.toSdim()
+]
+cirq = [
+    "cirq",              # needed for Circuit.toCirq()
+]
+all = [
+    "lagsim[dev,plots,sdim,cirq]",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["validation"]
+
+[project.urls]
+Repository = "https://github.com/shaupthh/lagsim"
