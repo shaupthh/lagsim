@@ -12,6 +12,7 @@ An efficient simulator for stabilizer (Clifford) circuits on qupits of prime dim
 - Circuit class to construct stabilizer circuits explicitly or randomly. This class can be used as a 'frontend' to run circuits on the  different 'backends' (affine frame, stabilizer tableau, Pauli frame).
 - Export circuits to [Cirq](https://quantumai.google/cirq) and [sdim](https://github.com/events555/sdim) format
 
+
 ## Installation
 
 Requires Python 3.11 or newer and numpy 2.2.6 or newer.
@@ -121,6 +122,20 @@ Runnable scripts are in [`examples/`](examples/):
 ```bash
 python3 examples/bv.py
 ```
+
+## Affine frame algorithm - conceptual background
+The established method for the simulation of quantum stabilizer circuit is the stabiliser tableau method, implemented for qubits in  [Stim](https://github.com/quantumlib/stim) and for qudits in [sdim](https://github.com/events555/sdim). The asymptotic runtime complexity of the stabilizer tableau algorithm is roughly $O(n+g*n+m*n^2)$, where n is the number of qubits / qudits, g is the number of (Clifford) gates and m is the number of measurements. 
+In addition to the affine frame simulator (see below) lagsim also comes with a highly vectorized implementation of the stabilizer tableau simulator. This has been used to benchmark the affine frame simulator against, but it might also be useful on its own, e.g. for simulation of non-Clifford circuits by stabilizer decomposition.
+
+For qubits, the stabilizer tableau is a binary matrix (matrix over $F_2$), together with phase information. For odd-prime qudits (qupits), the tableau can be interpreted as an affine Lagrangian subspace over $F_p$, where the phase information corresponds to the affine part.
+
+For the case of odd prime, the affine frame algorithm that lagsim uses, is asymptotically much faster. Unlike for qubits, there is no need to track the complete quantum state through the stabilizer circuit. Instead, it suffices to track a single sample from the affine Lagrangian subspace representing the initial state. This is possible because - unlike the qubit stabilizer fragment - the odd-prime dimensional stabilizer fragment is non-contextual.
+
+ As a consequence, operations corresponding to the gates in the circuit only need to be performed on the given sample. Clifford gates correspond to affine symplectic maps on $F_p^{2n}$, which only need to be calculated on single points in the affine frame algorithm, so the complexity of each gate is constant in the number of qupits.
+
+The best way to understand how measurements work in this framework is to use a view related to Categorical Quantum Mechanics. The odd-prime dimensional stabilizer fragment allows for a particularly nice categorical representation. This presentation, which was developed by Robert Booth, Cole Comfort and Titouan Carette, represents stabilizer circuits as morphisms in a category of affine Lagrangian relations over $F_p$.  Measurements are captured by a the CPM construction. Crucially, this relation describing measurement is local: it only acts on two coordinates of the phase-space point, independent of the number of qupits in the circuit.
+
+ This results in a simulation algorithm that runs in $O(n+g+m)$ time overall.
 
 ## Project structure
 
